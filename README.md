@@ -41,9 +41,9 @@ Tip: add data validation to the project and location columns (Data > Data valida
 
 ## 2. Host it on GitHub Pages
 
-1. Add `index.html` to a folder in a public repo, for example `project-updates/` in a `weca_web_embeds` repo under the westofengland-ca organisation.
+1. The widget lives in the public `weca_bbsc_updates` repo under the westofengland-ca organisation. Upload `index.html` to the root of that repo to update it.
 2. In the repo, go to Settings > Pages > Deploy from a branch > `main` / root.
-3. The widget will be at `https://westofengland-ca.github.io/weca_web_embeds/project-updates/`.
+3. The widget is at `https://westofengland-ca.github.io/weca_bbsc_updates/`.
 
 ## 3. Embed in WordPress
 
@@ -53,7 +53,7 @@ Latest updates for one project:
 
 ```html
 <iframe
-  src="https://westofengland-ca.github.io/weca_web_embeds/project-updates/?project=bnes-sections-4-to-6&more=https://www.westofengland-ca.gov.uk/what-we-do/transport/transport-corridor-projects/bristol-bath-strategic-corridor/updates/"
+  src="https://westofengland-ca.github.io/weca_bbsc_updates/?project=bnes-sections-4-to-6"
   title="Latest updates for Keynsham to Oldfield Park"
   style="width:100%; height:520px; border:0;"
   loading="lazy"></iframe>
@@ -63,7 +63,7 @@ All updates page:
 
 ```html
 <iframe
-  src="https://westofengland-ca.github.io/weca_web_embeds/project-updates/?view=all"
+  src="https://westofengland-ca.github.io/weca_bbsc_updates/?view=all"
   title="All project updates"
   style="width:100%; height:1500px; border:0;"
   loading="lazy"></iframe>
@@ -80,7 +80,7 @@ Put the section heading and intro text in WordPress above the iframe, not inside
 | location | `location=saltford,bath` | Show only these locations. Separate several with commas. |
 | limit | `limit=3` | Number of cards in the latest view (default 4, maximum 12) |
 | cols | `cols=3` | Columns on desktop (default 4) |
-| more | `more=https://…` | Adds a "View all updates" button linking to this URL |
+| more | `more=https://…` | Changes where the "View all updates" button links. By default it goes to the Bristol to Bath strategic corridor updates page. Use `more=none` to hide the button. |
 | moretext | `moretext=See all works updates` | Changes the button text |
 
 Filter values are the names in lower case, with `&` removed and spaces and other characters replaced by hyphens. For example, `B&NES sections 4 to 6` becomes `bnes-sections-4-to-6`, and `Hicks Gate` becomes `hicks-gate`.
