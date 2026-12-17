@@ -152,7 +152,10 @@
   var view = (params.get('view') || 'latest').toLowerCase();
   var limit = Math.max(1, Math.min(12, parseInt(params.get('limit'), 10) || 4));
   var cols = Math.max(1, Math.min(4, parseInt(params.get('cols'), 10) || limit));
-  var moreUrl = safeUrl(params.get('more'));
+  // "View all updates" button. An embed URL can override it with ?more=… (or ?more=none to hide it).
+  var DEFAULT_MORE_URL = 'https://www.westofengland-ca.gov.uk/what-we-do/transport/transport-corridor-projects/bristol-bath-strategic-corridor/updates/';
+  var moreParam = params.get('more');
+  var moreUrl = moreParam === 'none' ? '' : safeUrl(moreParam || DEFAULT_MORE_URL);
   var moreText = params.get('moretext') || 'View all updates';
   var projectFilter = splitList(params.get('project'));
   var locationFilter = splitList(params.get('location'));
