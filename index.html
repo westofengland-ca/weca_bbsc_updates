@@ -1,0 +1,437 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Project updates</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Open+Sans:ital,wght@0,400;0,600;0,700;1,400&display=swap">
+<link rel="stylesheet" href="https://use.typekit.net/lkt5fce.css">
+<style>
+  :root {
+    --dark-green: #13301B;
+    --park-green: #007D00;
+    --cream: #F4F0E8;
+    --cream-light: #F9F7F4;
+    --text: #1F1F1F;
+    --muted: #4A4A4A;
+    --link: #086CA6;
+    --focus: #FFCF23;
+    --border: #D9D4C8;
+    --heading-font: "AvenirPro65Medium", "Avenir Next", "Open Sans", Arial, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: #FFFFFF; }
+  body { font-family: "Open Sans", Arial, sans-serif; font-size: 1rem; line-height: 1.5; color: var(--text); }
+  a { color: var(--link); }
+  a:focus-visible, button:focus-visible, select:focus-visible {
+    outline: none; background: var(--focus); color: var(--text); box-shadow: 0 3px 0 var(--text);
+  }
+  .visually-hidden {
+    position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px;
+    overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+  }
+  .wrap { padding: 4px 2px 8px; }
+
+  /* Cards */
+  .card {
+    display: flex; flex-direction: column; background: var(--cream-light);
+    border: 1px solid var(--border); min-width: 0; overflow: hidden;
+  }
+  .card__img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; background: var(--cream); }
+  .card__body { display: flex; flex-direction: column; gap: 8px; padding: 20px; flex: 1 1 auto; }
+  .card__title {
+    margin: 0; font-family: var(--heading-font); font-weight: normal; font-size: 1.25rem; line-height: 1.3;
+    color: var(--dark-green);
+  }
+  .card__title a { color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.15em; }
+  .card__title a:hover { text-decoration-thickness: 3px; }
+  /* The yellow focus style is the cue; drop the underline so it isn't doubled up with the bar underneath */
+  .card__title a:focus-visible { text-decoration: none; }
+  .card__meta { margin: 0; font-size: 0.875rem; font-style: italic; color: var(--muted); }
+  .card__ended {
+    display: inline-block; margin-left: 8px; font-style: normal; font-weight: 700; font-size: 0.75rem;
+    text-transform: uppercase; letter-spacing: 0.04em; border: 1px solid var(--text); padding: 0 6px; color: var(--text);
+  }
+  .card__summary { margin: 0; font-size: 0.9375rem; }
+  /* Only shorten the summary when the card links to the full update */
+  .card__summary--clamp { display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; overflow: hidden; }
+  /* New-tab icon, matching the main site's a[target="_blank"]::after. The SVG is the site's
+     icons/external.svg, inlined because that file can't be loaded cross-origin from github.io. */
+  a[target="_blank"]::after {
+    content: ""; display: inline-block; width: 0.75em; height: 0.75em; margin-left: 0.3em; vertical-align: -0.05em;
+    background-color: currentColor;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M4.0625 11L3 9.9375L6.97917 5.97917H3.52083V4.47917H9.52083V10.4792H8.02083V7.02083L4.0625 11ZM12.5 7V1.5H7V0H14V7H12.5ZM1.5 14C1.0875 14 0.734375 13.8531 0.440625 13.5594C0.146875 13.2656 0 12.9125 0 12.5V0H1.5V12.5H14V14H1.5Z'/%3E%3C/svg%3E") no-repeat center / contain;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M4.0625 11L3 9.9375L6.97917 5.97917H3.52083V4.47917H9.52083V10.4792H8.02083V7.02083L4.0625 11ZM12.5 7V1.5H7V0H14V7H12.5ZM1.5 14C1.0875 14 0.734375 13.8531 0.440625 13.5594C0.146875 13.2656 0 12.9125 0 12.5V0H1.5V12.5H14V14H1.5Z'/%3E%3C/svg%3E") no-repeat center / contain;
+  }
+  /* Windows high contrast replaces background colours, which would hide the icon */
+  @media (forced-colors: active) {
+    a[target="_blank"]::after { forced-color-adjust: none; background-color: LinkText; }
+  }
+
+  /* Latest view: grid on wide screens, swipe carousel on narrow */
+  .track {
+    display: grid; grid-template-columns: repeat(var(--cols, 4), minmax(0, 1fr)); gap: 24px;
+    list-style: none; margin: 0; padding: 0;
+  }
+  .track > li { display: flex; min-width: 0; }
+  .track > li > .card { flex: 1 1 auto; }
+  .pager { display: none; }
+
+  @media (max-width: 899px) {
+    .track {
+      display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory;
+      scrollbar-width: none; padding-bottom: 4px;
+    }
+    .track::-webkit-scrollbar { display: none; }
+    .track > li { flex: 0 0 min(300px, 82%); scroll-snap-align: start; }
+    .pager { display: flex; align-items: center; justify-content: center; gap: 12px; margin-top: 12px; }
+    .pager button {
+      width: 44px; height: 44px; border: 0; background: none; cursor: pointer; color: var(--text);
+      display: flex; align-items: center; justify-content: center; border-radius: 50%;
+    }
+    .pager button:disabled { color: #9E9E9E; cursor: default; }
+    .pager__count { font-weight: 700; min-width: 56px; text-align: center; }
+  }
+
+  .more { margin: 20px 0 0; }
+  .more a {
+    display: inline-block; font-family: var(--heading-font); font-weight: normal; color: var(--park-green);
+    border: 2px solid var(--park-green); border-radius: 3.75rem; padding: 12px 20px 9px; text-decoration: none;
+  }
+  .more a:hover { background: var(--park-green); color: #FFFFFF; }
+
+  /* All view */
+  .filters {
+    display: flex; flex-wrap: wrap; gap: 16px 24px; align-items: flex-end;
+    background: var(--cream); padding: 16px 20px; margin-bottom: 20px;
+  }
+  .filters label { display: block; font-weight: 600; font-size: 0.9375rem; margin-bottom: 4px; }
+  .filters select {
+    font: inherit; font-size: 0.9375rem; padding: 8px 10px; min-width: 220px; max-width: 100%;
+    border: 1px solid #6B6B6B; background: #FFFFFF; color: var(--text);
+  }
+  .count { margin: 0 0 16px; font-weight: 600; }
+  .grid-all {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 24px;
+    list-style: none; margin: 0; padding: 0;
+  }
+  .grid-all > li { display: flex; }
+  .grid-all > li > .card { flex: 1 1 auto; }
+  .pagination { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 24px; }
+  .pagination button {
+    min-width: 44px; height: 44px; padding: 0 12px; font: inherit; cursor: pointer;
+    border: 1px solid #6B6B6B; background: #FFFFFF; color: var(--text);
+  }
+  .pagination button[aria-current="page"] { background: var(--dark-green); border-color: var(--dark-green); color: #FFFFFF; font-weight: 700; }
+  .pagination button:disabled { color: #9E9E9E; border-color: #C8C8C8; cursor: default; }
+
+  .message { padding: 20px; background: var(--cream-light); border: 1px solid var(--border); margin: 0; }
+</style>
+</head>
+<body>
+<div class="wrap" id="app" aria-busy="true">
+  <p class="message" id="status" role="status">Loading updates…</p>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js" integrity="sha512-dfX5uYVXzyU8+KHqj8bjo7UkOdg18PaOtpa48djpNbZHwExddghZ+ZmzWT06R5v6NSk3ZUfsH6FNEDepLx9hPQ==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script>
+(function () {
+  'use strict';
+
+  // ---- Configuration -------------------------------------------------------
+  // The Google Sheet, published to the web as CSV (File > Share > Publish to web > CSV).
+  var SHEET_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vR4MbxkcSrsJwpEnAXJ3AwYPZpce76GRo9RZffHrdVMGh0KJPi55rYwPVZV4GLvy_LAC5X1CQ7VY27m/pub?output=csv';
+  // Links to these hosts open in the parent page; anything else opens in a new tab.
+  var SITE_HOSTS = ['www.westofengland-ca.gov.uk', 'westofengland-ca.gov.uk'];
+  var PER_PAGE_ALL = 9;
+
+  // ---- Read settings from the embed URL ------------------------------------
+  var params = new URLSearchParams(window.location.search);
+  var view = (params.get('view') || 'latest').toLowerCase();
+  var limit = Math.max(1, Math.min(12, parseInt(params.get('limit'), 10) || 4));
+  var cols = Math.max(1, Math.min(4, parseInt(params.get('cols'), 10) || limit));
+  var moreUrl = safeUrl(params.get('more'));
+  var moreText = params.get('moretext') || 'View all updates';
+  var projectFilter = splitList(params.get('project'));
+  var locationFilter = splitList(params.get('location'));
+
+  // Local testing only: ?src=sample.csv works on localhost, never on the live host.
+  var isLocal = /^(localhost|127\.0\.0\.1)$/.test(window.location.hostname) || window.location.protocol === 'file:';
+  var csvUrl = (isLocal && params.get('src')) ? params.get('src') : SHEET_CSV_URL;
+
+  var app = document.getElementById('app');
+
+  // ---- Helpers -------------------------------------------------------------
+  function splitList(value) {
+    if (!value) return [];
+    return value.split(',').map(slug).filter(Boolean);
+  }
+  function slug(text) {
+    return String(text || '').toLowerCase().replace(/&/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+  }
+  function safeUrl(value) {
+    if (!value) return '';
+    try {
+      var u = new URL(value, 'https://www.westofengland-ca.gov.uk/');
+      return (u.protocol === 'https:' || u.protocol === 'http:') ? u.href : '';
+    } catch (e) { return ''; }
+  }
+  function isSiteLink(href) {
+    try { return SITE_HOSTS.indexOf(new URL(href).hostname) !== -1; } catch (e) { return false; }
+  }
+  function parseDate(value) {
+    var v = String(value || '').trim();
+    if (!v) return null;
+    var m = v.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+    if (m) return new Date(+m[1], +m[2] - 1, +m[3]);
+    m = v.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+    if (m) return new Date(+m[3], +m[2] - 1, +m[1]);
+    var d = new Date(v);
+    return isNaN(d) ? null : new Date(d.getFullYear(), d.getMonth(), d.getDate());
+  }
+  function formatDate(d) {
+    return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+  }
+  function el(tag, attrs, children) {
+    var node = document.createElement(tag);
+    if (attrs) Object.keys(attrs).forEach(function (k) {
+      if (k === 'text') node.textContent = attrs[k];
+      else if (k === 'className') node.className = attrs[k];
+      else node.setAttribute(k, attrs[k]);
+    });
+    (children || []).forEach(function (c) { if (c) node.appendChild(c); });
+    return node;
+  }
+  function isoDate(d) {
+    // Built from local parts: toISOString() would shift the date back a day during BST.
+    return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+  }
+  function newTabHint() {
+    // Screen reader text. The visible icon comes from the a[target="_blank"]::after CSS.
+    return el('span', { className: 'visually-hidden', text: ' (opens in a new tab)' });
+  }
+  function showMessage(text) {
+    // Reuse the status region that was in the page from the start, so screen readers announce the change.
+    var status = document.getElementById('status') || el('p', { className: 'message', id: 'status', role: 'status' });
+    app.innerHTML = '';
+    app.appendChild(status);
+    status.textContent = text;
+  }
+  function sendHeight() {
+    // Harmless if nothing listens; lets a parent page resize the iframe if it can run a script.
+    try { window.parent.postMessage({ type: 'mca-project-updates-height', height: document.documentElement.scrollHeight }, '*'); } catch (e) {}
+  }
+
+  // ---- Data ----------------------------------------------------------------
+  function normalise(rows) {
+    var today = new Date(); today.setHours(0, 0, 0, 0);
+    return rows.map(function (r) {
+      var date = parseDate(r.date);
+      var end = parseDate(r.end_date);
+      return {
+        title: (r.title || '').trim(),
+        date: date,
+        summary: (r.summary || '').trim(),
+        link: safeUrl((r.link || '').trim()),
+        image: safeUrl((r.image || '').trim()),
+        imageAlt: (r.image_alt || '').trim(),
+        projects: (r.project || '').split(',').map(function (s) { return s.trim(); }).filter(Boolean),
+        locations: (r.location || '').split(',').map(function (s) { return s.trim(); }).filter(Boolean),
+        ended: !!(end && end < today),
+        draft: /^draft$/i.test((r.status || '').trim())
+      };
+    }).filter(function (u) {
+      return u.title && u.date && !u.draft && u.date <= today;
+    }).sort(function (a, b) { return b.date - a.date; });
+  }
+  function matches(u, projects, locations) {
+    var okP = !projects.length || u.projects.some(function (p) { return projects.indexOf(slug(p)) !== -1; });
+    var okL = !locations.length || u.locations.some(function (l) { return locations.indexOf(slug(l)) !== -1; });
+    return okP && okL;
+  }
+
+  // ---- Rendering -----------------------------------------------------------
+  function card(u, headingLevel, clamp) {
+    var external = u.link && !isSiteLink(u.link);
+    // One link per card: the title.
+    var titleNode = el('h' + headingLevel, { className: 'card__title' });
+    if (u.link) {
+      var a = el('a', { href: u.link, target: external ? '_blank' : '_top', text: u.title });
+      if (external) { a.setAttribute('rel', 'noopener'); a.appendChild(newTabHint()); }
+      titleNode.appendChild(a);
+    } else {
+      titleNode.textContent = u.title;
+    }
+    var meta = el('p', { className: 'card__meta' }, [el('time', { datetime: isoDate(u.date), text: formatDate(u.date) })]);
+    if (u.ended) meta.appendChild(el('span', { className: 'card__ended', text: 'Ended' }));
+    var body = el('div', { className: 'card__body' }, [
+      titleNode,
+      meta,
+      u.summary ? el('p', { className: 'card__summary' + (clamp && u.link ? ' card__summary--clamp' : ''), text: u.summary }) : null
+    ]);
+    var img = u.image ? el('img', { className: 'card__img', src: u.image, alt: u.imageAlt, loading: 'lazy' }) : null;
+    return el('article', { className: 'card' }, [img, body]);
+  }
+
+  function renderLatest(updates) {
+    var items = updates.filter(function (u) { return !u.ended && matches(u, projectFilter, locationFilter); }).slice(0, limit);
+    if (!items.length) {
+      showMessage('There are no updates at the moment. Please check back soon.');
+      return;
+    }
+    app.innerHTML = '';
+    var track = el('ul', { className: 'track', 'aria-label': 'Latest updates', tabindex: '-1' });
+    track.style.setProperty('--cols', cols);
+    items.forEach(function (u) { track.appendChild(el('li', null, [card(u, 3, true)])); });
+
+    var count = el('span', { className: 'pager__count', 'aria-live': 'polite' });
+    var prev = el('button', { type: 'button', 'aria-label': 'Previous update' });
+    var next = el('button', { type: 'button', 'aria-label': 'Next update' });
+    prev.innerHTML = '<svg width="20" height="32" viewBox="0 0 20 32" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="16,2 4,16 16,30"/></svg>';
+    next.innerHTML = '<svg width="20" height="32" viewBox="0 0 20 32" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="4,2 16,16 4,30"/></svg>';
+    var pager = el('div', { className: 'pager' }, [prev, count, next]);
+
+    function current() {
+      var first = track.children[0];
+      if (!first) return 0;
+      var step = first.getBoundingClientRect().width + 12;
+      return Math.max(0, Math.min(items.length - 1, Math.round(track.scrollLeft / step)));
+    }
+    function update() {
+      var i = current();
+      count.textContent = (i + 1) + ' / ' + items.length;
+      prev.disabled = i === 0;
+      next.disabled = i === items.length - 1;
+    }
+    function go(i) {
+      var target = track.children[Math.max(0, Math.min(items.length - 1, i))];
+      if (target) track.scrollTo({ left: target.offsetLeft - track.offsetLeft, behavior: 'smooth' });
+    }
+    prev.addEventListener('click', function () { go(current() - 1); });
+    next.addEventListener('click', function () { go(current() + 1); });
+    var t;
+    track.addEventListener('scroll', function () { clearTimeout(t); t = setTimeout(update, 80); });
+
+    app.appendChild(track);
+    app.appendChild(pager);
+    if (moreUrl) {
+      var moreExternal = !isSiteLink(moreUrl);
+      var link = el('a', { href: moreUrl, target: moreExternal ? '_blank' : '_top', text: moreText });
+      if (moreExternal) { link.setAttribute('rel', 'noopener'); link.appendChild(newTabHint()); }
+      app.appendChild(el('p', { className: 'more' }, [link]));
+    }
+    update();
+  }
+
+  function renderAll(updates) {
+    var allProjects = {}, allLocations = {};
+    updates.forEach(function (u) {
+      u.projects.forEach(function (p) { allProjects[slug(p)] = p; });
+      u.locations.forEach(function (l) { allLocations[slug(l)] = l; });
+    });
+    // Only start with a filter that exists in the data, so the dropdown always matches what's shown.
+    var state = {
+      project: allProjects[projectFilter[0]] ? projectFilter[0] : '',
+      location: allLocations[locationFilter[0]] ? locationFilter[0] : '',
+      page: 1
+    };
+
+    function select(id, labelText, options, value, allLabel) {
+      var s = el('select', { id: id });
+      s.appendChild(el('option', { value: '', text: allLabel }));
+      Object.keys(options).sort(function (a, b) { return options[a].localeCompare(options[b]); }).forEach(function (k) {
+        var o = el('option', { value: k, text: options[k] });
+        if (k === value) o.selected = true;
+        s.appendChild(o);
+      });
+      return { wrap: el('div', null, [el('label', { 'for': id, text: labelText }), s]), select: s };
+    }
+    var p = select('filter-project', 'Project', allProjects, state.project, 'All projects');
+    var l = select('filter-location', 'Location', allLocations, state.location, 'All locations');
+    var filters = el('form', { className: 'filters', 'aria-label': 'Filter updates' }, [p.wrap, l.wrap]);
+    filters.addEventListener('submit', function (e) { e.preventDefault(); });
+
+    var countNode = el('p', { className: 'count', 'aria-live': 'polite' });
+    var list = el('ul', { className: 'grid-all' });
+    var pagination = el('nav', { className: 'pagination', 'aria-label': 'Pages of updates' });
+
+    function draw() {
+      var filtered = updates.filter(function (u) {
+        return matches(u, state.project ? [state.project] : [], state.location ? [state.location] : []);
+      });
+      var pages = Math.max(1, Math.ceil(filtered.length / PER_PAGE_ALL));
+      state.page = Math.min(state.page, pages);
+      var start = (state.page - 1) * PER_PAGE_ALL;
+      var pageItems = filtered.slice(start, start + PER_PAGE_ALL);
+
+      countNode.textContent = filtered.length === 0 ? 'No updates match these filters.'
+        : 'Showing ' + (start + 1) + ' to ' + (start + pageItems.length) + ' of ' + filtered.length + ' update' + (filtered.length === 1 ? '' : 's');
+      list.innerHTML = '';
+      pageItems.forEach(function (u) { list.appendChild(el('li', null, [card(u, 2, false)])); });
+
+      pagination.innerHTML = '';
+      if (pages > 1) {
+        var prevBtn = el('button', { type: 'button', text: 'Previous' });
+        prevBtn.disabled = state.page === 1;
+        prevBtn.addEventListener('click', function () { state.page--; draw(); countNode.focus(); });
+        pagination.appendChild(prevBtn);
+        for (var i = 1; i <= pages; i++) (function (n) {
+          var b = el('button', { type: 'button', text: String(n), 'aria-label': 'Page ' + n });
+          if (n === state.page) b.setAttribute('aria-current', 'page');
+          b.addEventListener('click', function () { state.page = n; draw(); countNode.focus(); });
+          pagination.appendChild(b);
+        })(i);
+        var nextBtn = el('button', { type: 'button', text: 'Next' });
+        nextBtn.disabled = state.page === pages;
+        nextBtn.addEventListener('click', function () { state.page++; draw(); countNode.focus(); });
+        pagination.appendChild(nextBtn);
+      }
+      sendHeight();
+    }
+    countNode.setAttribute('tabindex', '-1');
+    p.select.addEventListener('change', function () { state.project = p.select.value; state.page = 1; draw(); });
+    l.select.addEventListener('change', function () { state.location = l.select.value; state.page = 1; draw(); });
+
+    app.innerHTML = '';
+    app.appendChild(filters);
+    app.appendChild(countNode);
+    app.appendChild(list);
+    app.appendChild(pagination);
+    draw();
+  }
+
+  function fail() {
+    // Clear aria-busy first: some screen readers hold back announcements inside a busy region.
+    app.setAttribute('aria-busy', 'false');
+    showMessage('Updates could not be loaded. Please try again later.');
+    sendHeight();
+  }
+
+  // ---- Load ----------------------------------------------------------------
+  if (!window.Papa || !csvUrl || csvUrl.indexOf('PASTE_') === 0) { fail(); return; }
+  Papa.parse(csvUrl + (csvUrl.indexOf('?') === -1 ? '?' : '&') + 'cb=' + Math.floor(Date.now() / 60000), {
+    download: true,
+    header: true,
+    skipEmptyLines: true,
+    transformHeader: function (h) { return h.trim().toLowerCase().replace(/\s+/g, '_'); },
+    complete: function (result) {
+      try {
+        // If the sheet is unpublished, Google returns an HTML page instead of CSV. Treat that as an error,
+        // not as "no updates", so the problem is visible.
+        var fields = (result.meta && result.meta.fields) || [];
+        if (fields.indexOf('title') === -1 || fields.indexOf('date') === -1) { fail(); return; }
+        var updates = normalise(result.data || []);
+        app.setAttribute('aria-busy', 'false');
+        if (view === 'all') renderAll(updates); else renderLatest(updates);
+        sendHeight();
+        window.addEventListener('resize', sendHeight);
+      } catch (e) { fail(); }
+    },
+    error: fail
+  });
+})();
+</script>
+</body>
+</html>
